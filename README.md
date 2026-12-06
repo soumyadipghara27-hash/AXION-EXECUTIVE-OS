@@ -1,4 +1,4 @@
-# A3 — A Personal Staff for Everyone
+# AXION — A Personal Staff for Everyone
 
 **Your Life, Organized. Your Work, Automated.**
 

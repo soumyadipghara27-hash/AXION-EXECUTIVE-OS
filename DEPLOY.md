@@ -1,61 +1,63 @@
-# A3 — deploy in one step
+# Deploy AXION Executive OS
 
-This archive contains two things:
+## GitHub Pages is not a supported host
 
-- **`out/`** — the finished static build. Every page, the AI assistant, tasks, calendar,
-  automations and the demo data are already inside. No build step, no keys.
-- **everything else** — the full Next.js source, so you can run or extend it.
+This project is a Next.js 14 application, not a static HTML/CSS/JS site. It uses
+Next.js middleware and server API routes for authentication, AI requests,
+telemetry, and scheduled automation. GitHub Pages only hosts static files; it
+does not run the Next.js server or API routes. The repository has no root
+`index.html`, so serving the repository on Pages can show the README instead of
+the application.
 
-## Option 1 — Netlify Drop (fastest, no account)
+Do not add `basePath: "/AXION-EXECUTIVE-OS/"` or enable `output: "export"` for
+GitHub Pages: neither makes the server features available there.
 
-1. Go to https://app.netlify.com/drop
-2. Drag the **`out`** folder (not this whole archive).
-3. You get a live URL in about ten seconds.
+## Deploy to Vercel (recommended)
 
-## Option 2 — Cloudflare Pages
+The repository already includes `vercel.json` with an hourly automation cron.
+Vercel detects the Next.js framework and builds the app with its standard
+Next.js build command.
 
-1. https://dash.cloudflare.com → Workers & Pages → Create → Pages → Upload assets
-2. Drag the **`out`** folder.
-3. Live at `<project-name>.pages.dev`.
+1. Import `soumyadipghara27-hash/AXION-EXECUTIVE-OS` at
+   [vercel.com/new](https://vercel.com/new).
+2. Keep the detected Next.js framework, build command, and output settings.
+   Do not set a static output directory.
+3. If you want demo mode, no environment variables are required.
+4. For Supabase authentication and persistence, add
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the Vercel
+   project's Environment Variables. Run the SQL migrations in `supabase/migrations`
+   against your Supabase project.
+5. To enable the scheduled automation cron, also set
+   `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` in the Vercel project's
+   Production Environment Variables. Keep the service-role key and cron secret
+   server-only; never prefix them with `NEXT_PUBLIC_`.
+6. Optionally set `GEMINI_API_KEY` to enable Gemini for assistant requests. The
+   deterministic assistant works without it.
+7. Deploy. Once the GitHub repository is connected, pushes to the production
+   branch deploy automatically.
 
-## Option 3 — run it locally
+The cron in `vercel.json` calls `/api/cron/automations` hourly. It needs the
+Supabase URL, anon key, service-role key, and cron secret to execute scheduled
+automations.
+
+## Deploy from a terminal
+
+After installing the Vercel CLI and logging in:
+
+```bash
+vercel
+vercel --prod
+```
+
+Set environment variables in the Vercel project settings or with the Vercel
+CLI before deploying production.
+
+## Run locally
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npm run dev
 ```
 
-Sign in with any email and a password of 6+ characters, or press
-**Explore the demo** — the workspace is pre-filled with sample data.
-
-## Rebuilding the static site
-
-```bash
-npm run build        # writes out/
-```
-
-`next.config.mjs` is set to `output: "export"`. To restore the server build
-(middleware, route protection), delete `output`/`trailingSlash` from that file and
-rename `middleware.ts.bak` back to `middleware.ts`.
-
-## Optional — real Supabase backend
-
-The app runs in clearly-labelled demo mode with no configuration. To switch it to
-real auth and Postgres:
-
-1. Run `supabase/migrations/0001_a3_schema.sql` in your Supabase project's SQL editor.
-   It creates an isolated `a3` schema: 18 tables, foreign keys, indexes and row-level
-   security scoped per user.
-2. Copy `.env.example` to `.env.local` and set:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-3. Rebuild. Sign-up and login now use Supabase Auth.
-
-## What is simulated
-
-- The AI is a **deterministic simulated engine**, not a language model. It parses
-  intent and slots with rules, then calls the same tool interface a real LLM would.
-  The UI says so in the assistant header and in Settings.
-- Gmail and Google Calendar are **not connected**. The app reports them as not
-  connected and never claims otherwise.
-- Emails are drafted and saved. Nothing is ever sent.
+Open <http://localhost:3000>. With no environment variables, the app uses local
+demo mode.

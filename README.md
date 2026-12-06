@@ -54,7 +54,7 @@ A3 is a single conversational surface backed by real tools. When you say *"remin
 - **Styling** — Tailwind CSS with a custom design system, Lucide icons
 - **Data** — Supabase (Postgres + Auth) via `@supabase/ssr`, with a local demo adapter
 - **AI** — provider-agnostic adapter; ships with a deterministic simulated engine
-- **Deployment** — Netlify (`@netlify/plugin-nextjs`)
+- **Deployment** — Vercel (Next.js server rendering, API routes, and scheduled automations)
 
 ## Architecture
 
@@ -114,6 +114,12 @@ npm install
 cp .env.example .env.local     # optional — the app runs without it
 npm run dev                    # http://localhost:3000
 ```
+
+### Deployment
+
+This is a full Next.js application with middleware and server API routes, so it
+cannot run as-is on GitHub Pages. Deploy it to Vercel instead; see
+[DEPLOY.md](./DEPLOY.md) for setup and environment-variable requirements.
 
 ### Environment variables
 

@@ -2,7 +2,7 @@
 
 **Your Life, Organized. Your Work, Automated.**
 
-A3 is an AI personal assistant that actually does the work: it schedules meetings, creates tasks, sets reminders, drafts emails, builds your daily briefing and runs your automations — from one sentence of plain language.
+AXION is an AI personal assistant that actually does the work: it schedules meetings, creates tasks, sets reminders, drafts emails, builds your daily briefing and runs your automations — from one sentence of plain language.
 
 Built for the Homingo Hackathon, Edition 01 — **Automation track**.
 

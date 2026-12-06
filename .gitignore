@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.out
+.next/
+out/
+*.bak
+.env
+.env.local
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts

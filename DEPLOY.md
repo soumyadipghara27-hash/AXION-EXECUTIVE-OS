@@ -1,56 +1,48 @@
 # Deploy AXION Executive OS
 
-## GitHub Pages is not a supported host
+## GitHub Pages: static demo
 
-This project is a Next.js 14 application, not a static HTML/CSS/JS site. It uses
-Next.js middleware and server API routes for authentication, AI requests,
-telemetry, and scheduled automation. GitHub Pages only hosts static files; it
-does not run the Next.js server or API routes. The repository has no root
-`index.html`, so serving the repository on Pages can show the README instead of
-the application.
+GitHub Pages hosts a static demo of this app at
+<https://soumyadipghara27-hash.github.io/AXION-EXECUTIVE-OS/>. The GitHub Actions
+workflow in `.github/workflows/deploy-pages.yml` exports the Next.js pages to
+`out/`, applies the repository subpath, disables Jekyll processing, and deploys
+that output whenever `main` is updated.
 
-Do not add `basePath: "/AXION-EXECUTIVE-OS/"` or enable `output: "export"` for
-GitHub Pages: neither makes the server features available there.
+The static build intentionally excludes Next.js middleware and API routes,
+because GitHub Pages cannot run a server. It uses demo mode with browser-local
+data: Supabase authentication/persistence, Gemini, server telemetry, and
+scheduled automations are unavailable. Data stays in that browser and is not
+shared with other devices.
 
-## Deploy to Vercel (recommended)
+To enable deployment:
 
-The repository already includes `vercel.json` with an hourly automation cron.
-Vercel detects the Next.js framework and builds the app with its standard
-Next.js build command.
+1. Open the repository's **Settings → Pages**.
+2. Set **Build and deployment → Source** to **GitHub Actions**.
+3. Push a commit to `main`, or run **Deploy static demo to GitHub Pages** from
+   the **Actions** tab.
+4. Wait for the workflow's build and deploy jobs to complete. The Pages URL
+   should then show the app instead of the repository README.
+
+## Vercel: full app
+
+Use Vercel if you need the full Next.js server, APIs, middleware, Supabase
+backend, or scheduled automations.
 
 1. Import `soumyadipghara27-hash/AXION-EXECUTIVE-OS` at
    [vercel.com/new](https://vercel.com/new).
 2. Keep the detected Next.js framework, build command, and output settings.
    Do not set a static output directory.
-3. If you want demo mode, no environment variables are required.
-4. For Supabase authentication and persistence, add
-   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the Vercel
-   project's Environment Variables. Run the SQL migrations in `supabase/migrations`
-   against your Supabase project.
-5. To enable the scheduled automation cron, also set
-   `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` in the Vercel project's
-   Production Environment Variables. Keep the service-role key and cron secret
-   server-only; never prefix them with `NEXT_PUBLIC_`.
-6. Optionally set `GEMINI_API_KEY` to enable Gemini for assistant requests. The
-   deterministic assistant works without it.
-7. Deploy. Once the GitHub repository is connected, pushes to the production
-   branch deploy automatically.
+3. Demo mode needs no environment variables. For Supabase authentication and
+   persistence, configure `NEXT_PUBLIC_SUPABASE_URL` and
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY`, then run the SQL migrations in
+   `supabase/migrations`.
+4. To enable scheduled automations, configure `SUPABASE_SERVICE_ROLE_KEY` and
+   `CRON_SECRET` as server-only production environment variables. Never expose
+   either with a `NEXT_PUBLIC_` prefix.
+5. Optionally set `GEMINI_API_KEY` to enable Gemini assistant requests.
 
-The cron in `vercel.json` calls `/api/cron/automations` hourly. It needs the
-Supabase URL, anon key, service-role key, and cron secret to execute scheduled
-automations.
-
-## Deploy from a terminal
-
-After installing the Vercel CLI and logging in:
-
-```bash
-vercel
-vercel --prod
-```
-
-Set environment variables in the Vercel project settings or with the Vercel
-CLI before deploying production.
+The existing `vercel.json` calls `/api/cron/automations` hourly. That feature
+requires the Supabase URL, anon key, service-role key, and cron secret.
 
 ## Run locally
 

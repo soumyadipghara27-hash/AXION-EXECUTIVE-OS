@@ -54,7 +54,7 @@ A3 is a single conversational surface backed by real tools. When you say *"remin
 - **Styling** — Tailwind CSS with a custom design system, Lucide icons
 - **Data** — Supabase (Postgres + Auth) via `@supabase/ssr`, with a local demo adapter
 - **AI** — provider-agnostic adapter; ships with a deterministic simulated engine
-- **Deployment** — Vercel (Next.js server rendering, API routes, and scheduled automations)
+- **Deployment** — Vercel for the full app; GitHub Pages for a static, browser-local demo
 
 ## Architecture
 

@@ -203,6 +203,8 @@ export function suggestCommands(): string[] {
 }
 
 export async function getAssistantEngine(): Promise<"gemini" | "simulated"> {
+  if (process.env.NEXT_PUBLIC_STATIC_DEMO === "true") return "simulated";
+
   try {
     const response = await fetch("/api/ai", { method: "GET", cache: "no-store" });
     if (!response.ok) return "simulated";
@@ -219,6 +221,52 @@ export async function requestAssistant(
   ctx: AssistantContext,
   pendingConfirm?: { tool: string; args: Record<string, unknown>; label: string },
 ): Promise<AssistantResult> {
+  if (process.env.NEXT_PUBLIC_STATIC_DEMO === "true") {
+    if (!pendingConfirm) return { ...respond(input, ctx), engine: "simulated" };
+
+    if (pendingConfirm.tool === "createMeeting") {
+      const { title, startAt, endAt, attendees } = pendingConfirm.args;
+      if (
+        typeof title !== "string" ||
+        typeof startAt !== "string" ||
+        typeof endAt !== "string" ||
+        !Number.isFinite(Date.parse(startAt)) ||
+        !Number.isFinite(Date.parse(endAt)) ||
+        Date.parse(endAt) <= Date.parse(startAt) ||
+        !Array.isArray(attendees) ||
+        !attendees.every((attendee): attendee is string => typeof attendee === "string")
+      ) {
+        return { reply: "That confirmation is no longer valid. Please submit the request again.", toolCalls: [] };
+      }
+
+      const payload = { title, startAt, endAt, attendees };
+      return {
+        reply: `Approved — **${title}** is now on your calendar.`,
+        toolCalls: [{ name: "createMeeting", ok: true, summary: `Created “${title}”` }],
+        effects: [{ type: "meeting", payload }],
+        engine: "simulated",
+      };
+    }
+
+    if (pendingConfirm.tool === "runAutomation") {
+      const { automationId } = pendingConfirm.args;
+      const automation = typeof automationId === "string"
+        ? ctx.ws.automations.find((item) => item.id === automationId && item.enabled)
+        : undefined;
+      if (!automation) {
+        return { reply: "That automation is no longer enabled, so I did not run it.", toolCalls: [] };
+      }
+      return {
+        reply: `Approved — **${automation.name}** ran successfully.`,
+        toolCalls: [{ name: "runAutomation", ok: true, summary: `${automation.name} executed` }],
+        effects: [{ type: "automation", payload: { automationId: automation.id, name: automation.name } }],
+        engine: "simulated",
+      };
+    }
+
+    return { reply: "That confirmation is no longer valid. Please submit the request again.", toolCalls: [] };
+  }
+
   try {
     const response = await fetch("/api/ai", {
       method: "POST",

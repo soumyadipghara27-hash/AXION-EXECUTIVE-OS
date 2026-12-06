@@ -64,7 +64,14 @@ export default function SettingsPage() {
     const refreshTelemetry = async () => {
       const [engine, supabase] = await Promise.all([
         getAssistantEngine(),
-        (async () => {
+        process.env.NEXT_PUBLIC_STATIC_DEMO === "true"
+          ? Promise.resolve({
+              database: "unconfigured" as const,
+              gemini: "unconfigured" as const,
+              automation: "unconfigured" as const,
+              checkedAt: new Date().toISOString(),
+            })
+          : (async () => {
           const client = (await import("@/lib/supabase")).getSupabaseBrowser();
           const { data } = client ? await client.auth.getSession() : { data: { session: null } };
           const response = await fetch("/api/system/telemetry", {
@@ -75,7 +82,7 @@ export default function SettingsPage() {
           });
           if (!response.ok) throw new Error(`Telemetry request failed (${response.status}).`);
           return (await response.json()) as BackendTelemetry;
-        })(),
+          })(),
       ]);
       if (active) {
         setAiEngine(engine);
